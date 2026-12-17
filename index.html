@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torn Trade Hub</title>
+  <style>
+    :root {
+      --bg: #141414;
+      --panel: #1f1f1f;
+      --border: #333333;
+      --text: #eaeaea;
+      --muted: #9e9e9e;
+      --accent: #74b816;
+      --accent-hover: #82c91e;
+      --warn: #f08c00;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 2px solid var(--accent);
+      padding: 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      align-self: start;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: #fff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .api-box {
+      background: #171717;
+      border: 1px solid #2f2f2f;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .api-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .api-status {
+      font-size: 0.78rem;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .api-status.ok {
+      color: var(--accent);
+    }
+
+    .api-status.err {
+      color: #ff8787;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #121212;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #2b2b2b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 8px 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #3a3a3a;
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #2b2b2b;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-sm:hover {
+      background: #3a3a3a;
+    }
+
+    .btn-danger {
+      border-color: #5c1a1a;
+      color: #ff8787;
+      background: #2b1414;
+    }
+
+    .btn-danger:hover {
+      background: #3d1b1b;
+    }
+
+    .form-notice {
+      font-size: 0.82rem;
+      margin-top: 8px;
+      min-height: 18px;
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .controls input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .controls select {
+      width: auto;
+      min-width: 140px;
+    }
+
+    .listings-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .listing {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .listing-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #2a2a2a;
+      color: #ccc;
+      border: 1px solid #3f3f3f;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .badge-verified {
+      background: #1e2e11;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .desc {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: #dcdcdc;
+      white-space: pre-wrap;
+      background: #171717;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #292929;
+    }
+
+    .listing-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .sold {
+      opacity: 0.55;
+    }
+
+    .sold .item-title {
+      text-decoration: line-through;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">TORN <span>TRADE HUB</span></div>
+      <div class="tagline">Player-to-player listing board &bull; All actual trades happen in Torn</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left: Add Listing Form -->
+    <section class="card">
+      <h2>Post a New Listing</h2>
+
+      <!-- Optional Torn API Key Auto-Fill -->
+      <div class="api-box">
+        <label for="apiKey" style="margin-top:0;">Optional: Torn API Key (Public Only)</label>
+        <div class="api-row">
+          <input type="password" id="apiKey" placeholder="Paste 16-char Public API key" />
+          <button type="button" id="verifyApiBtn" class="btn btn-secondary">Verify</button>
+        </div>
+        <div id="apiStatus" class="api-status">Auto-fills your Torn Name, ID &amp; Profile Link. Key is not posted publicly.</div>
+      </div>
+
+      <form id="listingForm">
+        <label for="itemName">Item / Bundle Name</label>
+        <input type="text" id="itemName" placeholder="e.g., First Aid Kit, Xanax, Plushie Set" required />
+
+        <div class="row">
+          <div>
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="Medical">Medical</option>
+              <option value="Drugs">Drugs</option>
+              <option value="Weapons">Weapons</option>
+              <option value="Armor">Armor</option>
+              <option value="Plushies & Flowers">Plushies & Flowers</option>
+              <option value="Consumables">Consumables</option>
+              <option value="Services">Services</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" min="1" value="1" required />
+          </div>
+        </div>
+
+        <label for="price">Price per Item ($ in-game)</label>
+        <input type="number" id="price" min="1" placeholder="e.g., 850000" required />
+
+        <div class="row">
+          <div>
+            <label for="sellerName">Your Torn Name</label>
+            <input type="text" id="sellerName" placeholder="e.g., Duke" required />
+          </div>
+          <div>
+            <label for="sellerId">Torn ID</label>
+            <input type="number" id="sellerId" min="1" placeholder="e.g., 123456" required />
+          </div>
+        </div>
+
+        <label for="profileUrl">Profile Link (optional — auto-filled if blank)</label>
+        <input type="url" id="profileUrl" placeholder="https://www.torn.com/profiles.php?XID=123456" />
+
+        <label for="description">Description / Trade Notes</label>
+        <textarea id="description" placeholder="Bulk discounts, online hours, message before trading..."></textarea>
+
+        <button type="submit" class="btn btn-full">Add Listing</button>
+        <div id="formNotice" class="form-notice"></div>
+      </form>
+    </section>
+
+    <!-- Right: Browse Listings -->
+    <section>
+      <div class="controls">
+        <input type="text" id="searchInput" placeholder="Search items, sellers, or notes..." />
+        <select id="filterCategory">
+          <option value="All">All Categories</option>
+          <option value="Medical">Medical</option>
+          <option value="Drugs">Drugs</option>
+          <option value="Weapons">Weapons</option>
+          <option value="Armor">Armor</option>
+          <option value="Plushies & Flowers">Plushies & Flowers</option>
+          <option value="Consumables">Consumables</option>
+          <option value="Services">Services</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div id="listingsContainer" class="listings-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "torn_trade_hub_listings_v2";
+    let isVerifiedViaApi = false;
+
+    const sampleListings = [
+      {
+        id: "sample-1",
+        itemName: "First Aid Kit",
+        category: "Medical",
+        quantity: 25,
+        price: 15000,
+        sellerName: "SampleMedic",
+        sellerId: 100001,
+        profileUrl: "https://www.torn.com/profiles.php?XID=100001",
+        description: "Fast replies! Send a message or start a trade directly in Torn.",
+        verified: false,
+        sold: false,
+        createdAt: Date.now() - 3600000
+      },
+      {
+        id: "sample-2",
+        itemName: "Xanax",
+        category: "Drugs",
+        quantity: 10,
+        price: 840000,
+        sellerName: "SampleTrader",
+        sellerId: 100002,
+        profileUrl: "https://www.torn.com/profiles.php?XID=100002",
+        description: "Selling in bulk or individually. No lowballs please.",
+        verified: false,
+        sold: false,
+        createdAt: Date.now() - 7200000
+      }
+    ];
+
+    // Safe storage wrapper (prevents crashes when localStorage is blocked on file:// or MT Manager viewer)
+    function loadListings() {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.warn("localStorage unavailable, using in-memory list.");
+      }
+      return sampleListings.slice();
+    }
+
+    function saveListings(list) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.warn("Could not persist to localStorage (in-memory only).");
+      }
+    }
+
+    let listings = loadListings();
+
+    const form = document.getElementById("listingForm");
+    const container = document.getElementById("listingsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const filterCategory = document.getElementById("filterCategory");
+    const formNotice = document.getElementById("formNotice");
+
+    const apiKeyInput = document.getElementById("apiKey");
+    const verifyApiBtn = document.getElementById("verifyApiBtn");
+    const apiStatus = document.getElementById("apiStatus");
+
+    const sellerNameInput = document.getElementById("sellerName");
+    const sellerIdInput = document.getElementById("sellerId");
+    const profileUrlInput = document.getElementById("profileUrl");
+
+    function formatMoney(num) {
+      return "$" + Number(num).toLocaleString("en-US");
+    }
+
+    function escapeText(str) {
+      const div = document.createElement("div");
+      div.textContent = str == null ? "" : String(str);
+      return div.innerHTML;
+    }
+
+    function sanitizeUrl(url, fallbackId) {
+      const raw = (url || "").trim();
+      if (raw && (raw.startsWith("https://") || raw.startsWith("http://"))) {
+        return raw;
+      }
+      return "https://www.torn.com/profiles.php?XID=" + encodeURIComponent(fallbackId);
+    }
+
+    // Torn API v2 verification (uses Public Only key directly in browser)
+    verifyApiBtn.addEventListener("click", async function () {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        apiStatus.className = "api-status err";
+        apiStatus.textContent = "Please paste a Torn Public API key first.";
+        return;
+      }
+
+      apiStatus.className = "api-status";
+      apiStatus.textContent = "Checking key with Torn API...";
+      verifyApiBtn.disabled = true;
+
+      try {
+        const res = await fetch(
+          "https://api.torn.com/v2/user/basic?key=" + encodeURIComponent(key)
+        );
+        const data = await res.json();
+
+        if (data.error) {
+          isVerifiedViaApi = false;
+          apiStatus.className = "api-status err";
+          apiStatus.textContent = "Torn API error: " + (data.error.error || "Invalid key");
+        } else {
+          const profile = data.profile || data;
+          const name = profile.name || "";
+          const id = profile.id || profile.player_id || "";
+
+          if (name && id) {
+            sellerNameInput.value = name;
+            sellerIdInput.value = id;
+            profileUrlInput.value = "https://www.torn.com/profiles.php?XID=" + id;
+            isVerifiedViaApi = true;
+            apiStatus.className = "api-status ok";
+            apiStatus.textContent = "Verified as " + name + " [" + id + "]!";
+          } else {
+            isVerifiedViaApi = false;
+            apiStatus.className = "api-status err";
+            apiStatus.textContent = "Connected, but could not read name/ID from response.";
+          }
+        }
+      } catch (err) {
+        isVerifiedViaApi = false;
+        apiStatus.className = "api-status err";
+        apiStatus.textContent = "Network error. Open in Chrome with internet to use the API.";
+      } finally {
+        verifyApiBtn.disabled = false;
+      }
+    });
+
+    function renderListings() {
+      const query = searchInput.value.trim().toLowerCase();
+      const cat = filterCategory.value;
+
+      const filtered = listings
+        .filter((item) => {
+          const matchesCat = cat === "All" || item.category === cat;
+          const matchesQuery =
+            (item.itemName || "").toLowerCase().includes(query) ||
+            (item.sellerName || "").toLowerCase().includes(query) ||
+            (item.description || "").toLowerCase().includes(query);
+          return matchesCat && matchesQuery;
+        })
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty">No listings match your search. Be the first to post one!</div>';
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((item) => {
+          const total = Number(item.price) * Number(item.quantity);
+          const safeLink = escapeText(sanitizeUrl(item.profileUrl, item.sellerId));
+          const statusLabel = item.sold ? "SOLD" : "ACTIVE";
+          const verifiedBadge = item.verified
+            ? '<span class="badge badge-verified">API Verified</span>'
+            : "";
+          return (
+            '<article class="listing ' + (item.sold ? "sold" : "") + '">' +
+              '<div class="listing-top">' +
+                '<div>' +
+                  '<span class="item-title">' + escapeText(item.itemName) + '</span>' +
+                  '<span class="badge">' + escapeText(item.category) + '</span>' +
+                  '<span class="badge">' + statusLabel + '</span>' +
+                  verifiedBadge +
+                '</div>' +
+                '<div class="price">' + formatMoney(item.price) + ' <span style="font-size:0.75rem;color:#9e9e9e;font-weight:400;">each</span></div>' +
+              '</div>' +
+              '<div class="meta">' +
+                'Qty: <strong>' + Number(item.quantity) + '</strong> &bull; ' +
+                'Total: <strong>' + formatMoney(total) + '</strong> &bull; ' +
+                'Seller: <strong>' + escapeText(item.sellerName) + '</strong> [' + escapeText(item.sellerId) + ']' +
+              '</div>' +
+              (item.description ? '<div class="desc">' + escapeText(item.description) + '</div>' : '') +
+              '<div class="listing-actions">' +
+                '<a class="btn-sm" href="' + safeLink + '" target="_blank" rel="noopener noreferrer">Open Seller Profile</a>' +
+                '<div style="display:flex;gap:6px;">' +
+                  '<button type="button" class="btn-sm" onclick="toggleSold(\'' + item.id + '\')">' + (item.sold ? 'Mark Active' : 'Mark Sold') + '</button>' +
+                  '<button type="button" class="btn-sm btn-danger" onclick="deleteListing(\'' + item.id + '\')">Delete</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        })
+        .join("");
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const itemName = document.getElementById("itemName").value.trim();
+      const category = document.getElementById("category").value;
+      const quantity = Math.max(1, parseInt(document.getElementById("quantity").value, 10) || 1);
+      const price = Math.max(1, parseInt(document.getElementById("price").value, 10) || 1);
+      const sellerName = sellerNameInput.value.trim();
+      const sellerId = Math.max(1, parseInt(sellerIdInput.value, 10) || 1);
+      const profileUrl = sanitizeUrl(profileUrlInput.value, sellerId);
+      const description = document.getElementById("description").value.trim();
+
+      if (!itemName || !sellerName) {
+        formNotice.style.color = "#ff8787";
+        formNotice.textContent = "Please fill in the item name and your Torn name.";
+        return;
+      }
+
+      const newListing = {
+        id: "lst-" + Date.now(),
+        itemName: itemName,
+        category: category,
+        quantity: quantity,
+        price: price,
+        sellerName: sellerName,
+        sellerId: sellerId,
+        profileUrl: profileUrl,
+        description: description,
+        verified: isVerifiedViaApi,
+        sold: false,
+        createdAt: Date.now()
+      };
+
+      listings.unshift(newListing);
+      saveListings(listings);
+
+      // Clear search/category filters so the newly added listing is always visible immediately
+      searchInput.value = "";
+      filterCategory.value = "All";
+
+      renderListings();
+
+      form.reset();
+      document.getElementById("quantity").value = 1;
+      isVerifiedViaApi = false;
+      apiStatus.className = "api-status";
+      apiStatus.textContent = "Auto-fills your Torn Name, ID & Profile Link. Key is not posted publicly.";
+
+      formNotice.style.color = "#74b816";
+      formNotice.textContent = "Listing posted!";
+      setTimeout(function () {
+        formNotice.textContent = "";
+      }, 3000);
+
+      container.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    window.toggleSold = function (id) {
+      listings = listings.map(function (item) {
+        return item.id === id ? Object.assign({}, item, { sold: !item.sold }) : item;
+      });
+      saveListings(listings);
+      renderListings();
+    };
+
+    window.deleteListing = function (id) {
+      listings = listings.filter(function (item) {
+        return item.id !== id;
+      });
+      saveListings(listings);
+      renderListings();
+    };
+
+    searchInput.addEventListener("input", renderListings);
+    filterCategory.addEventListener("change", renderListings);
+
+    renderListings();
+  </script>
+</body>
+</html>
